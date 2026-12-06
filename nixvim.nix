@@ -34,7 +34,10 @@
     # =========================
     # Tema
     # =========================
-    colorschemes.catppuccin.enable = true;
+    colorschemes.tokyonight = {
+      enable = true;
+      settings.style = "night";
+    };
 
     # =========================
     # UI
