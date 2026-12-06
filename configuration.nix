@@ -2,69 +2,63 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./ollama.nix
     ];
- 
+
   # Flakes
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  #Execução de Binarios Dinamicos
-  programs.nix-ld.enable = true;  
-  # Bootloader.
+  # Execução de Binários Dinâmicos
+  programs.nix-ld.enable = true;
+
+  # Bootloader
   boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.editor=true;		
-  boot.loader.efi.canTouchEfiVariables = true;	
-  boot.loader.efi.efiSysMountPoint="/boot";
-  boot.loader.systemd-boot.configurationLimit=10;
+  boot.loader.systemd-boot.editor = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.efi.efiSysMountPoint = "/boot";
+  boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.systemd-boot.extraEntries = {
-  "fedora.conf" = ''
-    title Fedora
-    efi /EFI/fedora/grubx64.efi
-  '';
-};  
- 
-  #Configuração de Swap
+    "fedora.conf" = ''
+      title Fedora
+      efi /EFI/fedora/grubx64.efi
+    '';
+  };
+
+  # Configuração de Swap e ZRAM
   swapDevices = [ { device = "/dev/disk/by-uuid/46fbef4d-c872-4c90-ba45-1f78f1b5d800"; } ];
-	
-  #Limpeza automatica
+  zramSwap.enable = true;
+
+  # Limpeza automática
   nix.gc = {
-  automatic = true;
-  dates = "weekly";
-  options = "--delete-older-than 10d";
-};		
-  # Use latest kernel.
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 10d";
+  };
+
+  # Use latest kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
-  # Enable networking
+  networking.hostName = "nixos";
   networking.networkmanager.enable = true;
 
   nix.settings = {
-  max-jobs = 4;
-  cores = 0;
-  substituters = [
-    "https://cache.nixos.org/"
-  ];
-  connect-timeout = 5;
-  stalled-download-timeout = 60;
+    max-jobs = 4;
+    cores = 0;
+    substituters = [
+      "https://cache.nixos.org/"
+    ];
+    connect-timeout = 5;
+    stalled-download-timeout = 60;
   };
 
-  # Set your time zone.
+  # Time zone & Locale
   time.timeZone = "America/Sao_Paulo";
-
-  # Select internationalisation properties.
   i18n.defaultLocale = "en_US.UTF-8";
-
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "pt_BR.UTF-8";
     LC_IDENTIFICATION = "pt_BR.UTF-8";
@@ -77,59 +71,93 @@
     LC_TIME = "pt_BR.UTF-8";
   };
 
-  # Enable the X11 windowing system.
+  # Wayland / Niri / Login & Portais
   services.xserver.enable = false;
-  #Login e inicia o Niri
   services.greetd = {
-  enable = true;
-  settings = {
-    default_session = {
-      command = "${pkgs.niri}/bin/niri";
-      user = "john";
-     };
-   };
- };
-  
-  #Teclado
-  services.xserver.xkb = {
-  layout = "br";
-  variant = "abnt2";
+    enable = true;
+    settings = {
+      default_session = {
+        command = "${config.programs.niri.package}/bin/niri-session";
+        user = "john";
+      };
+    };
   };
-  #Habilitar Niri
-  programs.niri.enable=true;
-  
-  # Configure console keymap
+
+  services.xserver.xkb = {
+    layout = "br";
+    variant = "abnt2";
+  };
+
+  programs.niri = {
+    enable = true;
+    useNautilus = false;
+  };
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gnome
+      pkgs.xdg-desktop-portal-gtk
+    ];
+    config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [ "gtk" ];
+  };
+
+  # Console keymap
   console.keyMap = "br-abnt2";
 
-  # Enable CUPS to print documents.
+  # Impressão, Descoberta de Rede & Firmware
   services.printing.enable = true;
-  
-  #Audio para minha placa
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
+  services.fwupd.enable = true;
+
+  # Hardware, Gráficos & Áudio
   hardware.enableRedistributableFirmware = true;
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
   boot.kernelParams = [ "snd-hda-intel.model=auto" ];
-  #Bateria  
+
+  # Energia & Armazenamento
   services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
+  services.thermald.enable = true;
+  services.fstrim.enable = true;
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "monthly";
+  };
 
-  #Habilitando tlp
-  services.tlp.enable = true;
-  
-  #Serve para acesar arquivos e dispositivos
+  # Acesso a arquivos, miniaturas e Flatpak/AppImage
   services.gvfs.enable = true;
-  services.udisks2.enable = true;  
-  
-  #Bloqueio de tela
-  services.logind = {
-  settings = {
-    Login = {
-      HandleLidSwitch = "suspend";
-      HandleLidSwitchExternalPower = "suspend";
-      HandleLidSwitchDocked = "ignore";
-     };
-   };
- };
+  services.udisks2.enable = true;
+  services.tumbler.enable = true;
+  services.flatpak.enable = true;
+  programs.dconf.enable = true;
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+  };
 
-#  security.pam.services.swaylock = {};
-  # Enable sound with pipewire.
+  # Bloqueio de tela & PAM
+  services.logind = {
+    settings = {
+      Login = {
+        HandleLidSwitch = "suspend";
+        HandleLidSwitchExternalPower = "suspend";
+        HandleLidSwitchDocked = "ignore";
+      };
+    };
+  };
+
+  security.pam.services.greetd.enableGnomeKeyring = true;
+  security.pam.services.swaylock = {};
+
+  # Áudio com PipeWire
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
   services.pipewire = {
@@ -137,144 +165,158 @@
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
-    # If you want to use JACK applications, uncomment this
-    #jack.enable = true;
-
-    # use the example session manager (no others are packaged yet so this is enabled by default,
-    # no need to redefine it in your config for now)
-    #media-session.enable = true;
+    wireplumber.enable = true;
   };
-  
-  #Configuração fish
+
+  # Shell Fish
   programs.fish.enable = true;
   users.users.john.shell = pkgs.fish;
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.xserver.libinput.enable = true;
-  
-  #Vit-manager configuração
+
+  # Virt-manager
   virtualisation.libvirtd.enable = true;
   programs.virt-manager.enable = true;
   virtualisation.libvirtd.qemu.runAsRoot = false;
   virtualisation.spiceUSBRedirection.enable = true;
-  # Define a user account. Don't forget to set a password with ‘passwd’.
+
+  # Usuário
   users.users.john = {
     isNormalUser = true;
     description = "john";
     extraGroups = [ "networkmanager" "wheel" "libvirtd" ];
+    packages = with pkgs; [];
+  };
+
+  # Bluetooth
+  hardware.bluetooth = {
+    enable = true;
+    powerOnBoot = false;
+    settings = {
+      General = {
+        Experimental = true;
+        FastConnectable = true;
+      };
+    };
+  };
+  services.blueman.enable = true;
+
+  # Firefox
+  programs.firefox.enable = true;
+
+  # Fontes
+  fonts = {
+    fontconfig.enable = true;
     packages = with pkgs; [
-    #  thunderbird
+      noto-fonts
+      noto-fonts-cjk-sans
+      noto-fonts-color-emoji
+      liberation_ttf
+      nerd-fonts.jetbrains-mono
+      font-awesome
     ];
   };
-  
-  # Habilita o Bluetooth no hardware e liga o controlador na inicialização
-  hardware.bluetooth = {
-    enable = true;       # Habilita o suporte a Bluetooth
-    powerOnBoot = false;  # Liga o adaptador automaticamente ao ligar o PC
-  };
- 
-   # Interface gráfica para gerenciar dispositivos Bluetooth (altamente recomendado)
-  services.blueman.enable = true;  
- 
-  # Install firefox.
-  programs.firefox.enable = true;
-  
-  #Meus Programas
+
+  # Meus Programas
   environment.systemPackages = with pkgs; [
-     #Permição paraa APPs
-     xdg-desktop-portal
-     #Define interface
-     xdg-desktop-portal-gtk
-     #Tela de login
-     tuigreet
-      
+    # Tela de login
+    tuigreet
+
     # Editores / IDEs
     vscode
-    vscodium                     # versão open-source (opcional)
-    neovim
-    
+    vscodium
+
     # Terminal
     kitty
     fish
-    
+
     # Desenvolvimento
     gcc
-    gdb                          # debugger
-    cmake                        # build system
-    ninja                        # build system alternativo
-    clang-tools                  # linter/formatter C/C++
-    bear                         # gerador de compile_commands.json
+    gdb
+    cmake
+    ninja
+    clang-tools
+    bear
     ripgrep
-    fd 
-       
+    fd
+
     # Bancos de dados
-    dbeaver-bin                   # cliente SQL [citation:5]
-    
+    dbeaver-bin
+
     # Docker
     docker
     docker-compose
-    
-    # Python
+
+    # Python & Java
     uv
-    # Java
-    jdk21        
+    jdk21
+
     # Utilitários
     curl
     wget
     git
     rclone
 
-   #Audio
-   pavucontrol
-   xfce4-volumed-pulse   # Gerencia teclas de volume
-   wireplumber
+    # Áudio & Brilho & Mídia
+    pavucontrol
+    wireplumber
+    brightnessctl
+    playerctl
 
-   #Progrmas do Niri
-   #alacritty -> utilizando kitty no lugar
-   fuzzel
-   swaybg
-   swaylock
-   mako
-   xwayland-satellite
-   polkit_gnome
+    # Programas do Niri / Wayland
+    fuzzel
+    swaybg
+    swaylock
+    mako
+    xwayland-satellite
+    polkit_gnome
+    wl-clipboard
+    cliphist
+    grim
+    slurp
+    satty
+    libnotify
+    wdisplays
+    xdg-user-dirs
 
     # Apps úteis
-   pcmanfm              # gerenciador de arquivos        
-   imv                  # visualizador de imagens
-   mpv                  # player de vídeo
-   brave                # navegador
-   geany                # editor mais completo (opcional)
-   waybar               # barra de status (se quiser)
-   lollypop             # player de música
-   fastfetch            #Customizar terminal
-   #Pacote Libreooffice
-   libreoffice-fresh
-   hunspell
-   hunspellDicts.pt_BR
-   hunspellDicts.en_US
-   papers              #Visualizador de Documentos
-   gparted             #Controle de Disco
-   #Suporte de Partições
-   exfatprogs          # Suporte para partições exFAT
-   ntfs3g              # Suporte para partições NTFS (Windows)
-   dosfstools          # Suporte para partições FAT
-   btrfs-progs         # Suporte para partições btrfs
-   obsidian            #App de anotações
-   logisim-evolution   #Projetos de hardware
-   anki-bin            #Estudos de idioma
-   qalculate-gtk        #Calculadora
-    zip                 #zip
-    unzip               #descompactador
+    pcmanfm
+    imv
+    mpv
+    brave
+    geany
+    waybar
+    lollypop
+    fastfetch
+    ffmpegthumbnailer
+    file-roller
+    p7zip
+    unrar
+
+    # Pacote LibreOffice
+    libreoffice-fresh
+    hunspell
+    hunspellDicts.pt_BR
+    hunspellDicts.en_US
+    papers
+    gparted
+
+    # Suporte de Partições
+    exfatprogs
+    ntfs3g
+    dosfstools
+    btrfs-progs
+
+    obsidian
+    logisim-evolution
+    anki-bin
+    qalculate-gtk
+    zip
+    unzip
   ];
 
-  # Configurações especiais para alguns programas
-  programs.neovim = {           # configuração via module
-    enable = true;
-    defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
-  };
+  # Editor padrão (Neovim gerenciado via Nixvim no Home Manager)
+  environment.variables.EDITOR = "nvim";
 
-  # Docker precisa de configuração extra
+  # Docker rootless
   virtualisation.docker = {
     enable = true;
     rootless = {
@@ -282,54 +324,38 @@
       setSocketVariable = true;
     };
   };
-  #Serviços uteis para o Niri
-  security.polkit.enable=true;
-  services.gnome.gnome-keyring.enable=true;
-  
-  # Iniciar Mako automaticamente (jeito correto)
-  systemd.user.services.mako = {
-    enable = true;
-    description = "Mako Notification Daemon";
+
+  # Polkit & Keyring
+  security.polkit.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+
+  systemd.user.services.polkit-gnome-authentication-agent-1 = {
+    description = "polkit-gnome-authentication-agent-1";
     wantedBy = [ "graphical-session.target" ];
+    wants = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
     serviceConfig = {
-      Type = "dbus";
-      BusName = "org.freedesktop.Notifications";
-      ExecStart = "${pkgs.mako}/bin/mako";
+      Type = "simple";
+      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
+      Restart = "on-failure";
+      RestartSec = 1;
+      TimeoutStopSec = 10;
     };
   };
-  #Para APPs Java
+
+  # Variáveis de sessão Wayland & Java
   environment.sessionVariables = {
-  _JAVA_AWT_WM_NONREPARENTING = "1";
- };
+    NIXOS_OZONE_WL = "1";
+    QT_QPA_PLATFORM = "wayland;xcb";
+    GDK_BACKEND = "wayland,x11";
+    SDL_VIDEODRIVER = "wayland";
+    CLUTTER_BACKEND = "wayland";
+    _JAVA_AWT_WM_NONREPARENTING = "1";
+  };
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
-
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
- # environment.systemPackages = with pkgs; [
-  #  vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #  wget
- # ];
-
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
-  # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
@@ -338,5 +364,4 @@
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   system.stateVersion = "25.05"; # Did you read the comment?
-
 }
