@@ -1,5 +1,5 @@
 {
-  description = "NixOS + Niri + Noctalia + Distrobox";
+  description = "NixOS + Niri + Noctalia + Stylix + Distrobox";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -15,12 +15,17 @@
     };
 
     nixvim = {
-       url = "github:nix-community/nixvim";
-       inputs.nixpkgs.follows = "nixpkgs";
-     };
+      url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    stylix = {
+      url = "github:nix-community/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, noctalia, nixvim, ... }:
+  outputs = { self, nixpkgs, home-manager, noctalia, nixvim, stylix, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -31,17 +36,17 @@
 
         modules = [
           ./configuration.nix
+          stylix.nixosModules.stylix
 
           home-manager.nixosModules.home-manager
 
           {
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
-		
-         home-manager.sharedModules = [
-            nixvim.homeModules.nixvim
-         ];
 
+            home-manager.sharedModules = [
+              nixvim.homeModules.nixvim
+            ];
 
             home-manager.extraSpecialArgs = {
               inherit noctalia;
