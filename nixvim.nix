@@ -59,10 +59,8 @@
       # =========================
       treesitter = {
         enable = true;
-        settings = {
-          highlight.enable = true;
-          indent.enable = true;
-        };
+        highlight.enable = true;
+        indent.enable = true;
       };
 
       # =========================
@@ -141,29 +139,24 @@
           SplitWidth = 40;            # Largura da janela
           DiffAutoOpen = true;        # Abrir diff automaticamente
           HighlightChangedText = true;
-          SetFocusWhenOpen = false;   # Manter foco no arquivo original
+          SetFocusWhenOpen = true;    # Focar undotree ao abrir
         };
       };
+
       # =========================
       # Plugins extras
       # =========================
-
       nvim-autopairs.enable = true;
-
       comment.enable = true;
-
-       bufferline.enable = true;
-
-       toggleterm.enable = true;
-
-       trouble.enable = true;
+      bufferline.enable = true;
+      toggleterm.enable = true;
+      trouble.enable = true;
     };
 
     # =========================
     # ATALHOS (VSCode STYLE)
     # =========================
     keymaps = [
-
       # 🔍 Search (Ctrl+P style)
       {
         mode = "n";
@@ -237,11 +230,12 @@
           desc = "Toggle undotree (visual undo history)";
         };
       }
-     #Atalho para Terminal
+
+      # Atalho para Terminal
       {
-         mode = "n";
-         key = "<leader>t";
-         action = "<cmd>ToggleTerm<CR>";
+        mode = "n";
+        key = "<leader>t";
+        action = "<cmd>ToggleTerm<CR>";
       }
     ];
 
@@ -256,9 +250,6 @@
       end
       vim.opt.undofile = true
       vim.opt.undodir = undodir
-      
-      -- Garantir que o undotree funciona
-      vim.g.undotree_SetFocusWhenToggle = 1
     '';
 
     # =========================
@@ -282,4 +273,3 @@
     ];
   };
 }
-
