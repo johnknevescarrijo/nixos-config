@@ -22,12 +22,6 @@
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.loader.systemd-boot.configurationLimit = 10;
-  boot.loader.systemd-boot.extraEntries = {
-    "fedora.conf" = ''
-      title Fedora
-      efi /EFI/fedora/grubx64.efi
-    '';
-  };
 
   # Configuração de Swap e ZRAM
   swapDevices = [ { device = "/dev/disk/by-uuid/46fbef4d-c872-4c90-ba45-1f78f1b5d800"; } ];
@@ -363,5 +357,5 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "25.05"; # Did you read the comment?
+  system.stateVersion = "26.11"; # Did you read the comment?
 }
