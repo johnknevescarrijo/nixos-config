@@ -6,7 +6,7 @@
     ./nixvim.nix
   ];
 
-  home.stateVersion = "25.05";
+  home.stateVersion = "26.11";
 
   programs.noctalia.enable = true;
 
