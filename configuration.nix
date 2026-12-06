@@ -251,6 +251,7 @@
 
     # Áudio & Brilho & Mídia
     pavucontrol
+    easyeffects
     wireplumber
     brightnessctl
     playerctl
@@ -270,6 +271,9 @@
     libnotify
     wdisplays
     xdg-user-dirs
+    bemoji
+    wtype
+    mise
 
     # Apps úteis
     pcmanfm
@@ -350,6 +354,50 @@
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+
+  # Tema global Tokyo Night (Stylix)
+  stylix = {
+    enable = true;
+    polarity = "dark";
+    base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
+
+    cursor = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+      size = 24;
+    };
+
+    fonts = {
+      monospace = {
+        package = pkgs.nerd-fonts.jetbrains-mono;
+        name = "JetBrainsMono Nerd Font";
+      };
+      sansSerif = {
+        package = pkgs.noto-fonts;
+        name = "Noto Sans";
+      };
+      serif = {
+        package = pkgs.noto-fonts;
+        name = "Noto Serif";
+      };
+      emoji = {
+        package = pkgs.noto-fonts-color-emoji;
+        name = "Noto Color Emoji";
+      };
+    };
+  };
+
+  # Nix helper, Gaming & LocalSend (estilo Omarchy)
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      extraArgs = "--keep-since 7d --keep 5";
+    };
+  };
+  programs.steam.enable = true;
+  programs.gamemode.enable = true;
+  programs.localsend.enable = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
