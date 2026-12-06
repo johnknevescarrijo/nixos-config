@@ -8,7 +8,16 @@
 
   home.stateVersion = "26.11";
 
-  programs.noctalia.enable = true;
+  programs.noctalia = {
+    enable = true;
+    settings = {
+      theme = {
+        mode = "dark";
+        source = "builtin";
+        builtin = "Tokyo-Night";
+      };
+    };
+  };
 
   xdg.configFile."niri/config.kdl".source = ./niri-config/config.kdl;
 
@@ -19,18 +28,9 @@
 
   services.udiskie.enable = true;
 
-  gtk.enable = true;
-
+  # Preferência dark para portais/apps (GTK/cursor gerenciados pelo Stylix)
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = "prefer-dark";
-  };
-
-  home.pointerCursor = {
-    enable = true;
-    gtk.enable = true;
-    package = pkgs.adwaita-icon-theme;
-    name = "Adwaita";
-    size = 24;
   };
 
   services.swayidle = {
@@ -50,6 +50,55 @@
       lock = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
     };
   };
+
+  # Shell & CLI moderno (estilo Omarchy)
+  programs.fish = {
+    enable = true;
+    shellAliases = {
+      ls = "eza --icons";
+      ll = "eza -la --icons";
+      cat = "bat";
+      lg = "lazygit";
+    };
+  };
+
+  programs.starship.enable = true;
+
+  programs.zoxide = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
+  programs.eza = {
+    enable = true;
+    enableFishIntegration = true;
+    icons = "auto";
+  };
+
+  programs.bat.enable = true;
+
+  programs.fzf = {
+    enable = true;
+    enableFishIntegration = true;
+  };
+
+  programs.btop.enable = true;
+  programs.lazygit.enable = true;
+
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
+  programs.git.enable = true;
+  programs.delta = {
+    enable = true;
+    enableGitIntegration = true;
+  };
+  programs.gh.enable = true;
+
+  programs.kitty.enable = true;
+  programs.fuzzel.enable = true;
 
   # Instalação e configuração do Tmux
   programs.tmux = {
