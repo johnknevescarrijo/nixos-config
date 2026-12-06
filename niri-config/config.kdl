@@ -313,6 +313,11 @@ window-rule {
 
 // Open the Firefox picture-in-picture player as floating by default.
 window-rule {
+    match app-id=r#"^btop-float$"#
+    open-floating true
+}
+
+window-rule {
     // This app-id regular expression will work for both:
     // - host Firefox (app-id is "firefox")
     // - Flatpak Firefox (app-id is "org.mozilla.firefox")
@@ -358,6 +363,10 @@ binds {
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+    Mod+Alt+V hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot (Annotate)" { spawn-sh "grim -g \"$(slurp)\" - | satty -f -"; }
+    Mod+Alt+E hotkey-overlay-title="Emoji Picker" { spawn "bemoji" "-t"; }
+    Mod+Ctrl+Escape hotkey-overlay-title="System Monitor (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
     
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
