@@ -65,14 +65,18 @@
     LC_TIME = "pt_BR.UTF-8";
   };
 
-  # Wayland / Niri / Login & Portais
+  # Wayland / Niri (principal) / KDE Plasma 6 (backup) / Login & Portais
   services.xserver.enable = false;
+
+  # greetd + tuigreet: mantém login puro em Wayland (sem X11/SDDM), preserva
+  # security.pam.services.greetd.enableGnomeKeyring e permite escolher entre
+  # Niri (padrão via --cmd) e Plasma Wayland (via --sessions / F2).
   services.greetd = {
     enable = true;
     settings = {
       default_session = {
-        command = "${config.programs.niri.package}/bin/niri-session";
-        user = "john";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions --cmd ${config.programs.niri.package}/bin/niri-session";
+        user = "greeter";
       };
     };
   };
@@ -87,6 +91,16 @@
     useNautilus = false;
   };
 
+  # DE secundária/backup: KDE Plasma 6 (Wayland)
+  services.desktopManager.plasma6.enable = true;
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    elisa    # já usa lollypop/mpv
+    okular   # já usa papers
+    gwenview # já usa imv
+  ];
+
+  # Portais XDG: config.niri permanece isolado para o Niri, enquanto o módulo
+  # do Plasma 6 adiciona xdg-desktop-portal-kde sem sobrescrever config.common.
   xdg.portal = {
     enable = true;
     extraPortals = [
@@ -333,6 +347,8 @@
     wants = [ "graphical-session.target" ];
     after = [ "graphical-session.target" ];
     partOf = [ "graphical-session.target" ];
+    # Evita conflito com o polkit-kde-authentication-agent-1 na sessão Plasma 6
+    unitConfig.ConditionEnvironment = "XDG_CURRENT_DESKTOP=niri";
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
