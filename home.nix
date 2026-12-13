@@ -8,6 +8,11 @@
 
   home.stateVersion = "26.11";
 
+  # Garante ~/.local/bin no PATH (usado pelo Antigravity CLI `agy`)
+  home.sessionPath = [
+    "$HOME/.local/bin"
+  ];
+
   programs.noctalia = {
     enable = true;
     settings = {
