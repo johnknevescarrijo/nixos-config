@@ -323,6 +323,15 @@
     qalculate-gtk
     zip
     unzip
+
+    # Diagnóstico de sistema / rede / hardware
+    lsof
+    pciutils
+    usbutils
+    dnsutils
+    nmap
+    smartmontools
+    killall
   ];
 
   # Editor padrão (Neovim gerenciado via Nixvim no Home Manager)

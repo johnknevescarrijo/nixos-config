@@ -155,5 +155,18 @@
     };
   };
 
-  home.packages = [ pkgs.nodejs ];
+  home.packages = with pkgs; [
+    nodejs
+
+    # Produtividade CLI / Git / Arquivos
+    jq
+    yq-go
+    tealdeer
+    tree
+    dust
+    duf
+    procs
+    hyperfine
+    git-lfs
+  ];
 }
