@@ -6,12 +6,18 @@
     ./nixvim.nix
   ];
 
-  home.stateVersion = "26.11";
+  home.stateVersion = "26.05";
 
   # Garante ~/.local/bin no PATH (usado pelo Antigravity CLI `agy`)
   home.sessionPath = [
     "$HOME/.local/bin"
   ];
+
+  # Mantém os temas explícitos do Noctalia (Tokyo-Night) e Nixvim (tokyonight) sem conflito com o Stylix
+  stylix.targets = {
+    noctalia.enable = false;
+    nixvim.enable = false;
+  };
 
   programs.noctalia = {
     enable = true;
@@ -29,6 +35,17 @@
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
+    desktop = "${config.home.homeDirectory}/Desktop";
+    documents = "${config.home.homeDirectory}/Documents";
+    download = "${config.home.homeDirectory}/Downloads";
+    music = "${config.home.homeDirectory}/Music";
+    pictures = "${config.home.homeDirectory}/Pictures";
+    publicShare = "${config.home.homeDirectory}/Public";
+    templates = "${config.home.homeDirectory}/Templates";
+    videos = "${config.home.homeDirectory}/Videos";
+    extraConfig = {
+      XDG_PROJECTS_DIR = "${config.home.homeDirectory}/projects";
+    };
   };
 
   services.udiskie.enable = true;

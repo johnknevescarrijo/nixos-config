@@ -13,8 +13,17 @@
 
   # Flakes
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-  # Execução de Binários Dinâmicos
-  programs.nix-ld.enable = true;
+  # Execução de Binários Dinâmicos (inclui bibliotecas usadas pelo Antigravity CLI `agy`)
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      stdenv.cc.cc
+      openssl
+      zlib
+      curl
+    ];
+  };
+  environment.localBinInPath = true;
 
   # Bootloader
   boot.loader.systemd-boot.enable = true;
@@ -27,12 +36,12 @@
   swapDevices = [ { device = "/dev/disk/by-uuid/46fbef4d-c872-4c90-ba45-1f78f1b5d800"; } ];
   zramSwap.enable = true;
 
-  # Limpeza automática
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 10d";
-  };
+  # Limpeza automática (desativada aqui para evitar conflito com programs.nh.clean)
+  # nix.gc = {
+  #   automatic = true;
+  #   dates = "weekly";
+  #   options = "--delete-older-than 10d";
+  # };
 
   # Use latest kernel
   boot.kernelPackages = pkgs.linuxPackages_latest;
@@ -54,31 +63,25 @@
   time.timeZone = "America/Sao_Paulo";
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = {
-    LC_ADDRESS = "pt_BR.UTF-8";
-    LC_IDENTIFICATION = "pt_BR.UTF-8";
-    LC_MEASUREMENT = "pt_BR.UTF-8";
-    LC_MONETARY = "pt_BR.UTF-8";
-    LC_NAME = "pt_BR.UTF-8";
-    LC_NUMERIC = "pt_BR.UTF-8";
-    LC_PAPER = "pt_BR.UTF-8";
-    LC_TELEPHONE = "pt_BR.UTF-8";
-    LC_TIME = "pt_BR.UTF-8";
+    LC_ADDRESS = "en_US.UTF-8";
+    LC_IDENTIFICATION = "en_US.UTF-8";
+    LC_MEASUREMENT = "en_US.UTF-8";
+    LC_MONETARY = "en_US.UTF-8";
+    LC_NAME = "en_US.UTF-8";
+    LC_NUMERIC = "en_US.UTF-8";
+    LC_PAPER = "en_US.UTF-8";
+    LC_TELEPHONE = "en_US.UTF-8";
+    LC_TIME = "en_US.UTF-8";
   };
 
   # Wayland / Niri (principal) / KDE Plasma 6 (backup) / Login & Portais
   services.xserver.enable = false;
 
-  # greetd + tuigreet: mantém login puro em Wayland (sem X11/SDDM), preserva
-  # security.pam.services.greetd.enableGnomeKeyring e permite escolher entre
-  # Niri (padrão via --cmd) e Plasma Wayland (via --sessions / F2).
-  services.greetd = {
+  # SDDM em Wayland (tema Breeze do Plasma 6): tela de login gráfica com Niri
+  # como sessão padrão e opção de alternar para Plasma Wayland.
+  services.displayManager.sddm = {
     enable = true;
-    settings = {
-      default_session = {
-        command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions --cmd ${config.programs.niri.package}/bin/niri-session";
-        user = "greeter";
-      };
-    };
+    wayland.enable = true;
   };
 
   services.xserver.xkb = {
@@ -90,6 +93,8 @@
     enable = true;
     useNautilus = false;
   };
+  # Define Niri como sessão padrão para evitar conflito com plasma6.enable
+  services.displayManager.defaultSession = "niri";
 
   # DE secundária/backup: KDE Plasma 6 (Wayland)
   services.desktopManager.plasma6.enable = true;
@@ -127,6 +132,10 @@
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
+    extraPackages = with pkgs; [
+      intel-media-driver
+      vpl-gpu-rt
+    ];
   };
   boot.kernelParams = [ "snd-hda-intel.model=auto" ];
 
@@ -135,10 +144,11 @@
   services.power-profiles-daemon.enable = true;
   services.thermald.enable = true;
   services.fstrim.enable = true;
-  services.btrfs.autoScrub = {
-    enable = true;
-    interval = "monthly";
-  };
+  # Desativado: a partição raiz atual (/) usa ext4
+  # services.btrfs.autoScrub = {
+  #   enable = true;
+  #   interval = "monthly";
+  # };
 
   # Acesso a arquivos, miniaturas e Flatpak/AppImage
   services.gvfs.enable = true;
@@ -162,7 +172,7 @@
     };
   };
 
-  security.pam.services.greetd.enableGnomeKeyring = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
   security.pam.services.swaylock = {};
 
   # Áudio com PipeWire
@@ -225,9 +235,6 @@
 
   # Meus Programas
   environment.systemPackages = with pkgs; [
-    # Tela de login
-    tuigreet
-
     # Editores / IDEs
     vscode
     vscodium
@@ -383,6 +390,8 @@
   # Tema global Tokyo Night (Stylix)
   stylix = {
     enable = true;
+    # Evita aviso de versão enquanto o Stylix (26.11) acompanha o nixos-unstable (27.05)
+    enableReleaseChecks = false;
     polarity = "dark";
     base16Scheme = "${pkgs.base16-schemes}/share/themes/tokyo-night-dark.yaml";
 
@@ -430,5 +439,5 @@
   # this value at the release version of the first install of this system.
   # Before changing this value read the documentation for this option
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
-  system.stateVersion = "26.11"; # Did you read the comment?
+  system.stateVersion = "26.05"; # Did you read the comment?
 }

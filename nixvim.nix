@@ -72,7 +72,7 @@
       telescope = {
         enable = true;
 
-        dependencies = {
+        extensions = {
           fzf-native.enable = true;
         };
       };
