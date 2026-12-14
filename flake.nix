@@ -23,9 +23,11 @@
       url = "github:nix-community/stylix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    ai-memory.url = "github:akitaonrails/ai-memory";
   };
 
-  outputs = { self, nixpkgs, home-manager, noctalia, nixvim, stylix, ... }:
+  outputs = { self, nixpkgs, home-manager, noctalia, nixvim, stylix, ai-memory, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -37,6 +39,7 @@
         modules = [
           ./configuration.nix
           stylix.nixosModules.stylix
+          ai-memory.nixosModules.default
 
           home-manager.nixosModules.home-manager
 
