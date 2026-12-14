@@ -85,6 +85,7 @@
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = "prefer-dark";
   };
+  gtk.gtk2.force = true;
 
   # Shell & CLI moderno (estilo Omarchy)
   programs.fish = {
