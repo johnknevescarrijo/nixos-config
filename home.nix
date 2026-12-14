@@ -27,6 +27,36 @@
         source = "builtin";
         builtin = "Tokyo-Night";
       };
+      shell = {
+        greeter_sync = {
+          auto_sync = true;
+        };
+      };
+      lockscreen = {
+        enabled = true;
+        lock_before_suspend = true;
+      };
+      idle = {
+        pre_action_fade_seconds = 2.0;
+        behavior_order = [ "lock" "screen-off" "lock-and-suspend" ];
+        behavior = {
+          lock = {
+            enabled = true;
+            action = "lock";
+            timeout = 300.0;
+          };
+          screen-off = {
+            enabled = true;
+            action = "screen_off";
+            timeout = 420.0;
+          };
+          lock-and-suspend = {
+            enabled = false;
+            action = "lock_and_suspend";
+            timeout = 900.0;
+          };
+        };
+      };
     };
   };
 
@@ -55,27 +85,13 @@
     color-scheme = "prefer-dark";
   };
 
-  services.swayidle = {
-    enable = true;
-
-    systemdTargets = [ "graphical-session.target" ];
-
-    timeouts = [
-      {
-        timeout = 300;
-        command = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-      }
-    ];
-
-    events = {
-      before-sleep = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-      lock = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-    };
-  };
-
   # Shell & CLI moderno (estilo Omarchy)
   programs.fish = {
     enable = true;
+    interactiveShellInit = ''
+      set -g fish_greeting
+      fish_add_path -g "$HOME/.local/bin"
+    '';
     shellAliases = {
       ls = "eza --icons";
       ll = "eza -la --icons";
@@ -119,25 +135,44 @@
   };
   programs.gh.enable = true;
 
-  programs.kitty.enable = true;
+  programs.kitty = {
+    enable = true;
+    shellIntegration.enableFishIntegration = true;
+    settings = {
+      shell = "${pkgs.tmux}/bin/tmux";
+      confirm_os_window_close = 0;
+      scrollback_lines = 10000;
+      enable_audio_bell = false;
+    };
+  };
   programs.fuzzel.enable = true;
 
   # Instalação e configuração do Tmux
   programs.tmux = {
     enable = true;
+    shell = "${pkgs.fish}/bin/fish";
+    terminal = "tmux-256color";
     clock24 = true;    # Usa o formato de 24 horas
-    # escapeTime = 0;  # Tempo de espera para detectar o prefixo (0 para nenhum delay)
-    # mouse = true;    # Habilita suporte ao mouse (opcional)
+    escapeTime = 0;    # Tempo de espera para detectar o prefixo (0 para nenhum delay)
+    mouse = true;      # Habilita suporte ao mouse (scroll, cliques, redimensionar)
+    historyLimit = 10000;
     # shortcut = "a";  # Muda o prefixo para Ctrl+a (padrão é Ctrl+b)
     extraConfig = ''
+      # Truecolor (24-bit) e recursos modernos dentro do tmux
+      set -ag terminal-overrides ",xterm-kitty:RGB,xterm-256color:RGB"
+      set -g focus-events on
+      set -g renumber-windows on
+      set -s set-clipboard on
+
       # Comandos personalizados do tmux vão aqui
       unbind C-b
       set -g prefix C-b
       bind C-b send-prefix
 
-      # Split
-      bind e split-window -h
-      bind s split-window -v
+      # Split e nova janela no diretório atual
+      bind e split-window -h -c "#{pane_current_path}"
+      bind s split-window -v -c "#{pane_current_path}"
+      bind c new-window -c "#{pane_current_path}"
 
       # Navegação estilo Vim
       bind h select-pane -L
@@ -154,6 +189,9 @@
 
       # Colar
       bind v paste-buffer
+
+      # Recarregar configuração do tmux
+      bind r source-file ~/.config/tmux/tmux.conf \; display-message "tmux recarregado!"
 
       set -g status-right '#[fg=black,bg=colour15] %H:%M '
     '';

@@ -77,11 +77,22 @@
   # Wayland / Niri (principal) / KDE Plasma 6 (backup) / Login & Portais
   services.xserver.enable = false;
 
-  # SDDM em Wayland (tema Breeze do Plasma 6): tela de login gráfica com Niri
-  # como sessão padrão e opção de alternar para Plasma Wayland.
-  services.displayManager.sddm = {
+  # Noctalia Greeter (via greetd em Wayland): tela de login dark integrada ao Noctalia
+  # com sincronização de tema/wallpaper e opção de escolher Niri ou Plasma Wayland.
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    wayland.enable = true;
+    extraArgs = [ "--session" "niri" ];
+    passwordlessSyncUsers = [ "john" ];
+    cursorTheme = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+    };
+    settings = {
+      keyboard = {
+        layout = "br";
+        variant = "abnt2";
+      };
+    };
   };
 
   services.xserver.xkb = {
@@ -172,8 +183,7 @@
     };
   };
 
-  security.pam.services.sddm.enableGnomeKeyring = true;
-  security.pam.services.swaylock = {};
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   # Áudio com PipeWire
   services.pulseaudio.enable = false;
@@ -280,7 +290,6 @@
     # Programas do Niri / Wayland
     fuzzel
     swaybg
-    swaylock
     mako
     xwayland-satellite
     polkit_gnome
@@ -328,6 +337,8 @@
     logisim-evolution
     anki-bin
     qalculate-gtk
+    qbittorrent
+    lutris
     zip
     unzip
 
