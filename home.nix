@@ -13,10 +13,11 @@
     "$HOME/.local/bin"
   ];
 
-  # Mantém os temas explícitos do Noctalia (Tokyo-Night) e Nixvim (tokyonight) sem conflito com o Stylix
+  # Mantém os temas explícitos do Noctalia (Tokyo-Night), Nixvim (tokyonight) e Tmux (tokyo-night-tmux) sem conflito com o Stylix
   stylix.targets = {
     noctalia.enable = false;
     nixvim.enable = false;
+    tmux.enable = false;
   };
 
   programs.noctalia = {
@@ -152,11 +153,45 @@
     enable = true;
     shell = "${pkgs.fish}/bin/fish";
     terminal = "tmux-256color";
+    keyMode = "vi";
     clock24 = true;    # Usa o formato de 24 horas
     escapeTime = 0;    # Tempo de espera para detectar o prefixo (0 para nenhum delay)
     mouse = true;      # Habilita suporte ao mouse (scroll, cliques, redimensionar)
     historyLimit = 10000;
     # shortcut = "a";  # Muda o prefixo para Ctrl+a (padrão é Ctrl+b)
+    plugins = with pkgs.tmuxPlugins; [
+      sensible
+      vim-tmux-navigator
+      yank
+      tmux-fzf
+      {
+        plugin = resurrect;
+        extraConfig = ''
+          set -g @resurrect-strategy-nvim 'session'
+        '';
+      }
+      {
+        plugin = continuum;
+        extraConfig = ''
+          set -g @continuum-restore 'on'
+          set -g @continuum-save-interval '10'
+        '';
+      }
+      {
+        plugin = tokyo-night-tmux;
+        extraConfig = ''
+          set -g @tokyo-night-tmux_theme night
+          set -g @tokyo-night-tmux_window_id_style digital
+          set -g @tokyo-night-tmux_pane_id_style hsquare
+          set -g @tokyo-night-tmux_zoom_id_style dsquare
+          set -g @tokyo-night-tmux_show_datetime 1
+          set -g @tokyo-night-tmux_date_format DMY
+          set -g @tokyo-night-tmux_time_format 24H
+          set -g @tokyo-night-tmux_show_path 1
+          set -g @tokyo-night-tmux_show_git 1
+        '';
+      }
+    ];
     extraConfig = ''
       # Truecolor (24-bit) e recursos modernos dentro do tmux
       set -ag terminal-overrides ",xterm-kitty:RGB,xterm-256color:RGB"
@@ -184,16 +219,16 @@
       bind n next-window
       bind p previous-window
 
-      # Copy mode (mais fácil)
+      # Copy mode (estilo Vi + integração com tmux-yank)
       bind m copy-mode
+      bind -T copy-mode-vi v send-keys -X begin-selection
+      bind -T copy-mode-vi y send-keys -X copy-selection-and-cancel
 
       # Colar
       bind v paste-buffer
 
       # Recarregar configuração do tmux
       bind r source-file ~/.config/tmux/tmux.conf \; display-message "tmux recarregado!"
-
-      set -g status-right '#[fg=black,bg=colour15] %H:%M '
     '';
   };
 
