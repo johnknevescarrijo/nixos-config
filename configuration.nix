@@ -33,8 +33,8 @@
   boot.loader.efi.efiSysMountPoint = "/boot";
   boot.loader.systemd-boot.configurationLimit = 10;
 
-  # Configuração de Swap e ZRAM (partição swap nvme0n1p4 removida para expansão do /)
-  # swapDevices = [ { device = "/dev/disk/by-uuid/46fbef4d-c872-4c90-ba45-1f78f1b5d800"; } ];
+  # Configuração de Swap e ZRAM
+  swapDevices = [ { device = "/dev/disk/by-uuid/727a8db2-6038-402b-bd6e-a239204495ca"; } ];
   zramSwap.enable = true;
 
   # Limpeza automática (desativada aqui para evitar conflito com programs.nh.clean)
