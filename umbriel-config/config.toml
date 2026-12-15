@@ -285,6 +285,11 @@ match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
 blur_optimized = false
 
 # ==============================================================================
+# Outputs (evita travamento de swapchain DXVK/XWayland em Intel Iris Xe)
+[output."eDP-1"]
+direct_scanout = false
+
+# ==============================================================================
 # Overview Hot Corner
 [hot_corners.top_left]
 enabled = true
