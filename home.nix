@@ -121,7 +121,52 @@
     };
   };
 
-  programs.starship.enable = true;
+  programs.starship = {
+    enable = true;
+    settings = {
+      add_newline = true;
+      format = "[╭─ ](bold #565f89)[◈ ◈ ◈ ◈ ](bold #b4f9f8)$directory$git_branch$git_status$nix_shell$cmd_duration$line_break$character";
+
+      directory = {
+        style = "bold #7aa2f7";
+        truncation_length = 3;
+        truncation_symbol = "…/";
+        format = "[$path]($style)[$read_only]($read_only_style) ";
+        read_only = " 󰌾";
+        read_only_style = "#f7768e";
+      };
+
+      git_branch = {
+        symbol = "󰘬 ";
+        style = "bold #bb9af7";
+        format = "[$symbol$branch]($style) ";
+      };
+
+      git_status = {
+        style = "bold #7dcfff";
+        format = "([$all_status$ahead_behind]($style) )";
+      };
+
+      nix_shell = {
+        symbol = " ";
+        style = "bold #2ac3de";
+        format = "[$symbol$state]($style) ";
+      };
+
+      cmd_duration = {
+        min_time = 2000;
+        style = "#787c99";
+        format = "[󱐋 $duration]($style) ";
+      };
+
+      character = {
+        format = "$symbol ";
+        success_symbol = "[╰─](bold #565f89) [󰓥](bold #7dcfff) [❯](bold #bb9af7)";
+        error_symbol = "[╰─](bold #565f89) [󰓥](bold #f7768e) [❯](bold #f7768e)";
+        vimcmd_symbol = "[╰─](bold #565f89) [󰓥](bold #9ece6a) [❮](bold #9ece6a)";
+      };
+    };
+  };
 
   programs.zoxide = {
     enable = true;
@@ -144,18 +189,16 @@
   programs.btop.enable = true;
   programs.lazygit.enable = true;
 
+  xdg.configFile."fastfetch/hollow-knight.txt".source = ./fastfetch-knight.txt;
+
   programs.fastfetch = {
     enable = true;
     settings = {
       logo = {
-        type = "builtin";
-        source = "NixOS";
-        color = {
-          "1" = "blue";
-          "2" = "cyan";
-        };
+        type = "file-raw";
+        source = "${config.xdg.configHome}/fastfetch/hollow-knight.txt";
         padding = {
-          top = 1;
+          top = 2;
           right = 3;
         };
       };
