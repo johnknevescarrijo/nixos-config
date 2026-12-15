@@ -61,17 +61,17 @@
         compositor_blur = true;
         launcher_position = "start";
         pinned = [
-          "kitty.desktop"
-          "brave-browser.desktop"
-          "code.desktop"
-          "nvim.desktop"
-          "md.obsidian.Obsidian.desktop"
-          "org.kde.dolphin.desktop"
-          "discord.desktop"
-          "dbeaver.desktop"
-          "steam.desktop"
-          "btop.desktop"
-          "org.pulseaudio.pavucontrol.desktop"
+          "kitty"
+          "brave-browser"
+          "code"
+          "nvim"
+          "md.obsidian.Obsidian"
+          "org.kde.dolphin"
+          "discord"
+          "dbeaver"
+          "steam"
+          "btop"
+          "org.pulseaudio.pavucontrol"
         ];
       };
       lockscreen = {
