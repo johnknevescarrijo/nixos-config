@@ -321,7 +321,12 @@
       background_blur = 1;
     };
   };
-  programs.fuzzel.enable = true;
+  programs.fuzzel = {
+    enable = true;
+    settings.main = {
+      terminal = "${pkgs.kitty}/bin/kitty -e";
+    };
+  };
 
   # Instalação e configuração do Tmux
   programs.tmux = {
