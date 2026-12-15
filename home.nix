@@ -37,6 +37,11 @@
         greeter_sync = {
           auto_sync = true;
         };
+        screenshot = {
+          directory = "${config.home.homeDirectory}/Pictures/Screenshots";
+          filename_pattern = "Screenshot from %Y-%m-%d %H-%M-%S";
+          append_mode_suffix = false;
+        };
         umbriel_overview_type_to_launch_enabled = true;
         umbriel_overview_close_on_launch_enabled = true;
         umbriel_audio_provider_enabled = true;
