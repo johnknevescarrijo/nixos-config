@@ -55,7 +55,9 @@
       dock = {
         enabled = true;
         position = "bottom";
-        auto_hide = true;
+        auto_hide = false;
+        smart_auto_hide = true;
+        reserve_space = false;
         auto_hide_reveal_delay_ms = 150;
         magnification = true;
         compositor_blur = true;
