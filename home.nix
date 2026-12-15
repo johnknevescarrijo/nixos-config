@@ -599,5 +599,8 @@
     procs
     hyperfine
     git-lfs
+
+    # Mídia / Gravação de tela
+    kooha
   ];
 }
