@@ -64,8 +64,14 @@
           "kitty.desktop"
           "brave-browser.desktop"
           "code.desktop"
-          "btop.desktop"
+          "nvim.desktop"
+          "md.obsidian.Obsidian.desktop"
           "org.kde.dolphin.desktop"
+          "discord.desktop"
+          "dbeaver.desktop"
+          "steam.desktop"
+          "btop.desktop"
+          "org.pulseaudio.pavucontrol.desktop"
         ];
       };
       lockscreen = {
