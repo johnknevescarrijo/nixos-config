@@ -152,6 +152,7 @@ default_extent_fraction = 0.5
 "Mod+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+Shift+M" = { action = "spawn noctalia msg panel-toggle noctalia/umbriel-companion:panel", repeat = false }
 "Mod+C" = "column-center"
 "Mod+R" = "window-cycle-primary-extent"
 "Mod+Shift+R" = "window-cycle-primary-extent-back"

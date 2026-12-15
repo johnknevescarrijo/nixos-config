@@ -44,6 +44,30 @@
       plugins = {
         enabled = [ "noctalia/umbriel-companion" ];
       };
+      bar.default = {
+        start = [
+          "launcher"
+          "wallpaper"
+          "workspaces"
+          "noctalia/umbriel-companion:bar"
+        ];
+      };
+      dock = {
+        enabled = true;
+        position = "bottom";
+        auto_hide = true;
+        auto_hide_reveal_delay_ms = 150;
+        magnification = true;
+        compositor_blur = true;
+        launcher_position = "start";
+        pinned = [
+          "kitty.desktop"
+          "brave-browser.desktop"
+          "code.desktop"
+          "btop.desktop"
+          "org.kde.dolphin.desktop"
+        ];
+      };
       lockscreen = {
         enabled = true;
         lock_before_suspend = true;
