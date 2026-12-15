@@ -335,6 +335,7 @@
     btrfs-progs
 
     obsidian
+    discord
     logisim-evolution
     anki-bin
     qalculate-gtk
