@@ -41,6 +41,9 @@
         umbriel_overview_close_on_launch_enabled = true;
         umbriel_audio_provider_enabled = true;
       };
+      plugins = {
+        enabled = [ "noctalia/umbriel-companion" ];
+      };
       lockscreen = {
         enabled = true;
         lock_before_suspend = true;
@@ -107,6 +110,7 @@
     interactiveShellInit = ''
       set -g fish_greeting
       fish_add_path -g "$HOME/.local/bin"
+      set -gx NH_FLAKE "$HOME/nixos-config"
     '';
     shellAliases = {
       ls = "eza --icons";
