@@ -14,6 +14,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixvim = {
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -27,7 +32,7 @@
     ai-memory.url = "github:akitaonrails/ai-memory";
   };
 
-  outputs = { self, nixpkgs, home-manager, noctalia, nixvim, stylix, ai-memory, ... }:
+  outputs = { self, nixpkgs, home-manager, noctalia, umbriel, nixvim, stylix, ai-memory, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -35,6 +40,9 @@
     {
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         inherit system;
+        specialArgs = {
+          inherit umbriel;
+        };
 
         modules = [
           ./configuration.nix
@@ -53,7 +61,7 @@
             ];
 
             home-manager.extraSpecialArgs = {
-              inherit noctalia;
+              inherit noctalia umbriel;
             };
 
             home-manager.users.john = import ./home.nix;

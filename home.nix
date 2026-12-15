@@ -1,8 +1,9 @@
-{ config, pkgs, noctalia, ... }:
+{ config, pkgs, noctalia, umbriel, ... }:
 
 {
   imports = [
     noctalia.homeModules.default
+    umbriel.homeModules.default
     ./nixvim.nix
   ];
 
@@ -27,11 +28,18 @@
         mode = "dark";
         source = "builtin";
         builtin = "Tokyo-Night";
+        templates = {
+          enable_builtin_templates = true;
+          builtin_ids = [ "umbriel" ];
+        };
       };
       shell = {
         greeter_sync = {
           auto_sync = true;
         };
+        umbriel_overview_type_to_launch_enabled = true;
+        umbriel_overview_close_on_launch_enabled = true;
+        umbriel_audio_provider_enabled = true;
       };
       lockscreen = {
         enabled = true;
@@ -59,6 +67,12 @@
         };
       };
     };
+  };
+
+  programs.umbriel = {
+    enable = true;
+    package = null;
+    settings = ./umbriel-config/config.toml;
   };
 
   xdg.configFile."niri/config.kdl".source = ./niri-config/config.kdl;
@@ -361,19 +375,39 @@
     };
   };
 
-  programs.kitty = {
-    enable = true;
-    shellIntegration.enableFishIntegration = true;
-    settings = {
-      shell = "${pkgs.tmux}/bin/tmux";
-      confirm_os_window_close = 0;
-      scrollback_lines = 10000;
-      enable_audio_bell = false;
-      dynamic_background_opacity = true;
-      window_padding_width = 8;
-      background_blur = 1;
+  programs.kitty =
+    let
+      kittyTmux = pkgs.writeShellScript "kitty-tmux" ''
+        tmux="${pkgs.tmux}/bin/tmux"
+        best_id=""
+        best_ts=-1
+
+        while IFS=$'\t' read -r ts attached sid; do
+          if [ "$attached" = "0" ] && [ "$ts" -gt "$best_ts" ] 2>/dev/null; then
+            best_ts="$ts"
+            best_id="$sid"
+          fi
+        done < <("$tmux" list-sessions -F $'#{session_activity}\t#{session_attached}\t#{session_id}' 2>/dev/null)
+
+        if [ -n "$best_id" ]; then
+          exec "$tmux" attach-session -t "$best_id"
+        fi
+        exec "$tmux" new-session
+      '';
+    in
+    {
+      enable = true;
+      shellIntegration.enableFishIntegration = true;
+      settings = {
+        shell = "${kittyTmux}";
+        confirm_os_window_close = 0;
+        scrollback_lines = 10000;
+        enable_audio_bell = false;
+        dynamic_background_opacity = true;
+        window_padding_width = 8;
+        background_blur = 1;
+      };
     };
-  };
   programs.fuzzel = {
     enable = true;
     settings.main = {

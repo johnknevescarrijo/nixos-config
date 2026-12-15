@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, umbriel, ... }:
 
 {
   imports =
@@ -10,6 +10,7 @@
       ./hardware-configuration.nix
       ./ollama.nix
       ./ai-memory.nix
+      umbriel.nixosModules.default
     ];
 
   # Flakes
@@ -77,14 +78,14 @@
     LC_TIME = "en_US.UTF-8";
   };
 
-  # Wayland / Niri (principal) / KDE Plasma 6 (backup) / Login & Portais
+  # Wayland / Umbriel (principal) / Niri & KDE Plasma 6 (backup) / Login & Portais
   services.xserver.enable = false;
 
   # Noctalia Greeter (via greetd em Wayland): tela de login dark integrada ao Noctalia
-  # com sincronização de tema/wallpaper e opção de escolher Niri ou Plasma Wayland.
+  # com sincronização de tema/wallpaper e opção de escolher Umbriel, Niri ou Plasma Wayland.
   services.displayManager.noctalia-greeter = {
     enable = true;
-    extraArgs = [ "--session" "niri" ];
+    extraArgs = [ "--session" "umbriel" ];
     passwordlessSyncUsers = [ "john" ];
     cursorTheme = {
       package = pkgs.bibata-cursors;
@@ -103,12 +104,14 @@
     variant = "abnt2";
   };
 
+  programs.umbriel.enable = true;
+
   programs.niri = {
     enable = true;
     useNautilus = false;
   };
-  # Define Niri como sessão padrão para evitar conflito com plasma6.enable
-  services.displayManager.defaultSession = "niri";
+  # Define Umbriel como sessão padrão no Noctalia Greeter
+  services.displayManager.defaultSession = "umbriel";
 
   # DE secundária/backup: KDE Plasma 6 (Wayland)
   services.desktopManager.plasma6.enable = true;
