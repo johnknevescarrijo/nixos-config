@@ -94,6 +94,25 @@
       set -g fish_greeting
       fish_add_path -g "$HOME/.local/bin"
     '';
+    functions.fish_greeting = ''
+      if not status is-interactive; or test "$TERM" = dumb -o "$TERM" = linux
+        return
+      end
+      if set -q NVIM; or set -q VSCODE_PID; or test "$TERM_PROGRAM" = vscode
+        return
+      end
+
+      if set -q TMUX
+        set -l shown (command tmux show-option -qv @greeting_shown 2>/dev/null | string collect)
+        if test "$shown" != "1"
+          command tmux set-option -q @greeting_shown 1
+          fastfetch
+        end
+      else if not set -q __fish_greeting_shown
+        set -gx __fish_greeting_shown 1
+        fastfetch
+      end
+    '';
     shellAliases = {
       ls = "eza --icons";
       ll = "eza -la --icons";
@@ -124,6 +143,115 @@
 
   programs.btop.enable = true;
   programs.lazygit.enable = true;
+
+  programs.fastfetch = {
+    enable = true;
+    settings = {
+      logo = {
+        type = "builtin";
+        source = "NixOS";
+        color = {
+          "1" = "blue";
+          "2" = "cyan";
+        };
+        padding = {
+          top = 1;
+          right = 3;
+        };
+      };
+      display = {
+        separator = " ";
+      };
+      modules = [
+        {
+          key = "╭──────────────╮";
+          type = "custom";
+        }
+        {
+          key = "│ {#34} user      {#keys}│";
+          type = "title";
+          format = "{user-name}@{host-name}";
+        }
+        {
+          key = "│ {#36} distro    {#keys}│";
+          type = "os";
+          format = "{name} {version}";
+        }
+        {
+          key = "│ {#35} kernel    {#keys}│";
+          type = "kernel";
+        }
+        {
+          key = "│ {#33}󰅐 uptime    {#keys}│";
+          type = "uptime";
+        }
+        {
+          key = "│ {#32}󰏖 packages  {#keys}│";
+          type = "packages";
+        }
+        {
+          key = "│ {#34} wm        {#keys}│";
+          type = "wm";
+        }
+        {
+          key = "│ {#36} terminal  {#keys}│";
+          type = "terminal";
+        }
+        {
+          key = "│ {#35} shell     {#keys}│";
+          type = "shell";
+        }
+        {
+          key = "├──────────────┤";
+          type = "custom";
+        }
+        {
+          key = "│ {#33}󰍛 cpu       {#keys}│";
+          type = "cpu";
+          showPeCoreCount = true;
+        }
+        {
+          key = "│ {#34}󰢮 gpu       {#keys}│";
+          type = "gpu";
+        }
+        {
+          key = "│ {#35} memory    {#keys}│";
+          type = "memory";
+        }
+        {
+          key = "│ {#36}󰓡 swap      {#keys}│";
+          type = "swap";
+        }
+        {
+          key = "│ {#32}󰉉 disk      {#keys}│";
+          type = "disk";
+          folders = "/";
+        }
+        {
+          key = "│ {#33}󰁹 battery   {#keys}│";
+          type = "battery";
+        }
+        {
+          key = "│ {#34}󰩟 network   {#keys}│";
+          type = "localip";
+          format = "{ipv4} ({ifname})";
+        }
+        {
+          key = "├──────────────┤";
+          type = "custom";
+        }
+        {
+          key = "│ {#39} colors    {#keys}│";
+          type = "colors";
+          symbol = "circle";
+        }
+        {
+          key = "╰──────────────╯";
+          type = "custom";
+        }
+      ];
+    };
+  };
 
   programs.direnv = {
     enable = true;
@@ -233,23 +361,40 @@
     '';
   };
 
-  # Abrir documentos automaticamente
-  xdg.mimeApps = {
-    enable = true;
-    defaultApplications = {
-      "application/pdf" = [ "org.gnome.Papers.desktop" ];
-      "application/postscript" = [ "org.gnome.Papers.desktop" ];
-      "image/tiff" = [ "org.gnome.Papers.desktop" ];
-      "image/x.djvu" = [ "org.gnome.Papers.desktop" ];
-      "image/bmp" = [ "imv.desktop" ];
-      "image/gif" = [ "imv.desktop" ];
-      "image/jpeg" = [ "imv.desktop" ];
-      "image/jpg" = [ "imv.desktop" ];
-      "image/png" = [ "imv.desktop" ];
-      "image/svg+xml" = [ "imv.desktop" ];
-      "image/webp" = [ "imv.desktop" ];
+  # Abrir pastas, compactados e documentos automaticamente
+  xdg.mimeApps =
+    let
+      ark = [ "org.kde.ark.desktop" ];
+    in
+    {
+      enable = true;
+      defaultApplications = {
+        "inode/directory" = [ "org.kde.dolphin.desktop" ];
+        "application/zip" = ark;
+        "application/x-7z-compressed" = ark;
+        "application/vnd.rar" = ark;
+        "application/x-tar" = ark;
+        "application/x-compressed-tar" = ark;
+        "application/x-bzip-compressed-tar" = ark;
+        "application/x-bzip2-compressed-tar" = ark;
+        "application/x-xz-compressed-tar" = ark;
+        "application/x-zstd-compressed-tar" = ark;
+        "application/gzip" = ark;
+        "application/x-bzip2" = ark;
+        "application/x-xz" = ark;
+        "application/pdf" = [ "org.gnome.Papers.desktop" ];
+        "application/postscript" = [ "org.gnome.Papers.desktop" ];
+        "image/tiff" = [ "org.gnome.Papers.desktop" ];
+        "image/x.djvu" = [ "org.gnome.Papers.desktop" ];
+        "image/bmp" = [ "imv.desktop" ];
+        "image/gif" = [ "imv.desktop" ];
+        "image/jpeg" = [ "imv.desktop" ];
+        "image/jpg" = [ "imv.desktop" ];
+        "image/png" = [ "imv.desktop" ];
+        "image/svg+xml" = [ "imv.desktop" ];
+        "image/webp" = [ "imv.desktop" ];
+      };
     };
-  };
 
   home.packages = with pkgs; [
     nodejs
