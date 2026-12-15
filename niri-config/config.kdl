@@ -313,7 +313,7 @@ window-rule {
 
 // Open the Firefox picture-in-picture player as floating by default.
 window-rule {
-    match app-id=r#"^btop-float$"#
+    match app-id=r#"^(btop-float|agy-float)$"#
     open-floating true
 }
 
@@ -353,7 +353,7 @@ blur {
 }
 
 window-rule {
-    match app-id=r#"^(kitty|btop-float)$"#
+    match app-id=r#"^(kitty|btop-float|agy-float)$"#
     draw-border-with-background false
     geometry-corner-radius 12
     clip-to-geometry true
@@ -390,6 +390,8 @@ binds {
     Mod+Shift+S hotkey-overlay-title="Screenshot (Annotate)" { spawn-sh "grim -g \"$(slurp)\" - | satty -f -"; }
     Mod+Alt+E hotkey-overlay-title="Emoji Picker" { spawn "bemoji" "-t"; }
     Mod+Ctrl+Escape hotkey-overlay-title="System Monitor (btop)" { spawn "kitty" "--class" "btop-float" "-e" "btop"; }
+    Mod+A hotkey-overlay-title="AI Agent (agy)" { spawn "kitty" "--class" "agy-float" "-e" "agy"; }
+    Mod+Shift+Ctrl+A hotkey-overlay-title="AI Agent (agy)" { spawn "kitty" "--class" "agy-float" "-e" "agy"; }
     
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.

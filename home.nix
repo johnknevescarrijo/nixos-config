@@ -94,30 +94,63 @@
       set -g fish_greeting
       fish_add_path -g "$HOME/.local/bin"
     '';
-    functions.fish_greeting = ''
-      if not status is-interactive; or test "$TERM" = dumb -o "$TERM" = linux
-        return
-      end
-      if set -q NVIM; or set -q VSCODE_PID; or test "$TERM_PROGRAM" = vscode
-        return
-      end
-
-      if set -q TMUX
-        set -l shown (command tmux show-option -qv @greeting_shown 2>/dev/null | string collect)
-        if test "$shown" != "1"
-          command tmux set-option -q @greeting_shown 1
-          fastfetch
-        end
-      else if not set -q __fish_greeting_shown
-        set -gx __fish_greeting_shown 1
-        fastfetch
-      end
-    '';
     shellAliases = {
       ls = "eza --icons";
       ll = "eza -la --icons";
       cat = "bat";
       lg = "lazygit";
+      a = "agy";
+      ay = "agy --dangerously-skip-permissions";
+      ac = "agy --continue";
+    };
+    functions = {
+      fish_greeting = ''
+        if not status is-interactive; or test "$TERM" = dumb -o "$TERM" = linux
+          return
+        end
+        if set -q NVIM; or set -q VSCODE_PID; or test "$TERM_PROGRAM" = vscode
+          return
+        end
+
+        if set -q TMUX
+          set -l shown (command tmux show-option -qv @greeting_shown 2>/dev/null | string collect)
+          if test "$shown" != "1"
+            command tmux set-option -q @greeting_shown 1
+            fastfetch
+          end
+        else if not set -q __fish_greeting_shown
+          set -gx __fish_greeting_shown 1
+          fastfetch
+        end
+      '';
+      ai-fix = ''
+        set -l report (begin
+          echo "=== systemd failed ==="
+          systemctl --failed --no-pager 2>&1
+          echo "=== systemd --user failed ==="
+          systemctl --user --failed --no-pager 2>&1
+          echo "=== journalctl errors (user) ==="
+          journalctl --user -p err -n 30 --no-pager 2>&1
+          echo "=== recent coredumps ==="
+          coredumpctl list -n 5 --no-pager 2>&1
+        end | string collect)
+        set -l prompt (printf '%s\n\n%s' "Diagnostique estas falhas recentes do meu NixOS usando a skill nixos-crash-diagnose e sugira a correção:" "$report" | string collect)
+        agy -i "$prompt"
+      '';
+      ai-local = ''
+        set -l models (command ollama list 2>/dev/null | awk 'NR>1 {print $1}')
+        if test (count $models) -eq 0
+          echo "Nenhum modelo instalado no Ollama. Baixe um exemplo com:"
+          echo "  ollama pull qwen2.5-coder:7b"
+          return 1
+        end
+        set -l model $models[1]
+        if test (count $argv) -gt 0
+          command ollama run "$model" $argv
+        else
+          command ollama run "$model"
+        end
+      '';
     };
   };
 
@@ -466,6 +499,17 @@
         "image/webp" = [ "imv.desktop" ];
       };
     };
+
+  # Skills e instruções globais de IA (cópia versionada em ~/nixos-config)
+  home.file = {
+    ".agents/AGENTS.md".source = ./AGENTS.md;
+    ".agents/skills/nixos-system".source = ./.agents/skills/nixos-system;
+    ".agents/skills/nixos-crash-diagnose".source = ./.agents/skills/nixos-crash-diagnose;
+    ".gemini/config/skills/nixos-system".source = ./.agents/skills/nixos-system;
+    ".gemini/config/skills/nixos-crash-diagnose".source = ./.agents/skills/nixos-crash-diagnose;
+    ".gemini/antigravity-cli/skills/nixos-system".source = ./.agents/skills/nixos-system;
+    ".gemini/antigravity-cli/skills/nixos-crash-diagnose".source = ./.agents/skills/nixos-crash-diagnose;
+  };
 
   home.packages = with pkgs; [
     nodejs
