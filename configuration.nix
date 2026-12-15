@@ -53,12 +53,14 @@
   nix.settings = {
     max-jobs = 4;
     cores = 0;
+    auto-optimise-store = true;
     substituters = [
       "https://cache.nixos.org/"
     ];
     connect-timeout = 5;
     stalled-download-timeout = 60;
   };
+  nix.optimise.automatic = true;
 
   # Time zone & Locale
   time.timeZone = "America/Sao_Paulo";
@@ -280,6 +282,7 @@
     wget
     git
     rclone
+    restic
 
     # Áudio & Brilho & Mídia
     pavucontrol
@@ -290,8 +293,6 @@
 
     # Programas do Niri / Wayland
     fuzzel
-    swaybg
-    mako
     xwayland-satellite
     polkit_gnome
     wl-clipboard
@@ -307,12 +308,10 @@
     mise
 
     # Apps úteis
-    pcmanfm
     imv
     mpv
     brave
     geany
-    waybar
     lollypop
     fastfetch
     ffmpegthumbnailer
@@ -321,7 +320,7 @@
     unrar
 
     # Pacote LibreOffice
-    libreoffice-fresh
+    libreoffice
     hunspell
     hunspellDicts.pt_BR
     hunspellDicts.en_US
@@ -368,23 +367,6 @@
   # Polkit & Keyring
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
-
-  systemd.user.services.polkit-gnome-authentication-agent-1 = {
-    description = "polkit-gnome-authentication-agent-1";
-    wantedBy = [ "graphical-session.target" ];
-    wants = [ "graphical-session.target" ];
-    after = [ "graphical-session.target" ];
-    partOf = [ "graphical-session.target" ];
-    # Evita conflito com o polkit-kde-authentication-agent-1 na sessão Plasma 6
-    unitConfig.ConditionEnvironment = "XDG_CURRENT_DESKTOP=niri";
-    serviceConfig = {
-      Type = "simple";
-      ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
-      Restart = "on-failure";
-      RestartSec = 1;
-      TimeoutStopSec = 10;
-    };
-  };
 
   # Variáveis de sessão Wayland & Java
   environment.sessionVariables = {
@@ -435,14 +417,16 @@
     };
   };
 
-  # Nix helper, Gaming & LocalSend (estilo Omarchy)
+  # Nix helper, Gaming, Tailscale & LocalSend (estilo Omarchy)
   programs.nh = {
     enable = true;
+    flake = "/home/john/nixos-config";
     clean = {
       enable = true;
       extraArgs = "--keep-since 7d --keep 5";
     };
   };
+  services.tailscale.enable = true;
   programs.steam.enable = true;
   programs.gamemode.enable = true;
   programs.localsend.enable = true;

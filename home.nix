@@ -301,12 +301,32 @@
     nix-direnv.enable = true;
   };
 
-  programs.git.enable = true;
+  programs.git = {
+    enable = true;
+    settings = {
+      user = {
+        name = "John Carrijo";
+        email = "johncarrijo2255@gmail.com";
+      };
+      init.defaultBranch = "main";
+      pull.rebase = true;
+      push.autoSetupRemote = true;
+    };
+  };
   programs.delta = {
     enable = true;
     enableGitIntegration = true;
   };
   programs.gh.enable = true;
+
+  services.ssh-agent.enable = true;
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."*" = {
+      addKeysToAgent = "yes";
+    };
+  };
 
   programs.kitty = {
     enable = true;

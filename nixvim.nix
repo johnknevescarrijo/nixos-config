@@ -3,6 +3,7 @@
 {
   programs.nixvim = {
     enable = true;
+    nixpkgs.useGlobalPackages = true;
 
     viAlias = true;
     vimAlias = true;
@@ -117,6 +118,10 @@
 
         sources.formatting = {
           stylua.enable = true;
+          nixfmt.enable = true;
+          clang_format.enable = true;
+          black.enable = true;
+          shfmt.enable = true;
         };
       };
 
@@ -131,6 +136,11 @@
       # =========================
       dap.enable = true;
       dap-ui.enable = true;
+      dap-python.enable = true;
+      dap-lldb = {
+        enable = true;
+        settings.codelldb_path = "${pkgs.vscode-extensions.vadimcn.vscode-lldb}/share/vscode/extensions/vadimcn.vscode-lldb/adapter/codelldb";
+      };
 
       # =========================
       # UndoTree - Visualizar histórico de edições
@@ -240,6 +250,16 @@
         mode = "n";
         key = "<leader>t";
         action = "<cmd>ToggleTerm<CR>";
+      }
+
+      # Formatação via LSP / none-ls
+      {
+        mode = "n";
+        key = "<leader>cf";
+        action = "<cmd>lua vim.lsp.buf.format({ async = true })<CR>";
+        options = {
+          desc = "Format buffer";
+        };
       }
     ];
 
