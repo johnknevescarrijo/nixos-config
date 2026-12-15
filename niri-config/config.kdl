@@ -344,6 +344,25 @@ window-rule {
     clip-to-geometry true
 }
 
+// Efeito de vidro fosco (blur) para terminais Kitty
+blur {
+    passes 2
+    offset 3.0
+    noise 0.02
+    saturation 1.0
+}
+
+window-rule {
+    match app-id=r#"^(kitty|btop-float)$"#
+    draw-border-with-background false
+    geometry-corner-radius 12
+    clip-to-geometry true
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
 binds {
     // Keys consist of modifiers separated by + signs, followed by an XKB key name
     // in the end. To find an XKB name for a particular key, you may use a program

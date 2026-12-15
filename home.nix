@@ -273,6 +273,9 @@
       confirm_os_window_close = 0;
       scrollback_lines = 10000;
       enable_audio_bell = false;
+      dynamic_background_opacity = true;
+      window_padding_width = 8;
+      background_blur = 1;
     };
   };
   programs.fuzzel.enable = true;
