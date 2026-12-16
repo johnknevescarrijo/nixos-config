@@ -115,6 +115,22 @@
     settings = ./umbriel-config/config.toml;
   };
 
+  systemd.user.services.umbriel-layout-persist = {
+    Unit = {
+      Description = "Persist and restore last Umbriel layout mode";
+      After = [ "umbriel.service" ];
+      PartOf = [ "umbriel-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.python3}/bin/python3 ${./umbriel-config/layout-persist.py}";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install = {
+      WantedBy = [ "umbriel-session.target" ];
+    };
+  };
+
   xdg.configFile."niri/config.kdl".source = ./niri-config/config.kdl;
 
   xdg.userDirs = {
