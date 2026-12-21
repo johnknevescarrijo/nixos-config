@@ -58,6 +58,12 @@
     substituters = [
       "https://cache.nixos.org/"
     ];
+    extra-substituters = [
+      "https://noctalia.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pC0R47nnMEo5thcxNDtzWp0xNFQsBRglJzxWPp3dkU4="
+    ];
     connect-timeout = 5;
     stalled-download-timeout = 60;
   };
