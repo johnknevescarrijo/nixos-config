@@ -10,13 +10,11 @@
     };
 
     noctalia = {
-      url = "github:noctalia-dev/noctalia-shell";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/noctalia-shell/cachix";
     };
 
     umbriel = {
-      url = "github:noctalia-dev/umbriel";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:noctalia-dev/umbriel/cachix";
     };
 
     nixvim = {
