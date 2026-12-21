@@ -327,6 +327,8 @@
     file-roller
     p7zip
     unrar
+    kicad
+    freecad
 
     # Pacote LibreOffice
     libreoffice
